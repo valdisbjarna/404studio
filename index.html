@@ -4,30 +4,127 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>404studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <div class="brand">404studio</div>
-    <main class="center">
-      <div class="blocks" role="list">
-        <div class="block" data-index="1" tabindex="0" role="button">
-          <span class="num">1</span>
-          <div class="overlay">Gabríella</div>
-        </div>
-        <div class="block" data-index="2" tabindex="0" role="button">
-          <span class="num">2</span>
-          <div class="overlay">Melkorka</div>
-        </div>
-        <div class="block" data-index="3" tabindex="0" role="button">
-          <span class="num">3</span>
-          <div class="overlay">Sophus</div>
-        </div>
-        <div class="block" data-index="4" tabindex="0" role="button">
-          <span class="num">4</span>
-          <div class="overlay">Valdís</div>
-        </div>
+
+    <!-- White nav, always on top of everything -->
+    <nav class="nav nav--white">
+      <span class="nav__logo">404.<strong>STUDIO</strong></span>
+      <span class="nav__link">PROJECTS</span>
+    </nav>
+
+    <!-- Black nav, clipped by JS to only show over the white .content panel -->
+    <nav class="nav nav--black" aria-hidden="true">
+      <span class="nav__logo">404.<strong>STUDIO</strong></span>
+      <span class="nav__link">PROJECTS</span>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero">
+
+      <div class="hero__panels">
+        <div class="hero__panel"></div>
+        <div class="hero__panel"></div>
+        <div class="hero__panel"></div>
+        <div class="hero__panel"></div>
+        <div class="hero__panel"></div>
+        <div class="hero__panel"></div>
       </div>
-      <div id="info" class="info" aria-live="polite"></div>
+
+      <div class="hero__tagline">
+        <p class="hero__tagline-caps">CREATIVE &bull; VISUAL &bull; INTERFACE</p>
+        <p class="hero__tagline-caps">BUILD &bull; UI/UX &bull; DESIGN</p>
+        <p class="hero__tagline-sub">
+          We are here to help you<br />
+          bring your ideas to life<br />
+          info@404studio.io
+        </p>
+      </div>
+
+      <div class="hero__title">
+        <h1>DESIGN<br />STUDIO</h1>
+      </div>
+
+    </section>
+
+    <!-- WHITE SCROLL PANEL -->
+    <main class="content">
+
+      <section class="services">
+        <div class="services__label">
+          <p class="t-small">our</p>
+          <h2 class="t-section">SERVICES</h2>
+        </div>
+        <div class="services__list">
+          <div class="service-item">
+            <span class="service-num">01</span>
+            <p>Við Bjóðum uppá þetta LALALALALALALA</p>
+          </div>
+          <div class="service-item">
+            <span class="service-num">02</span>
+            <p>Við Bjóðum uppá þetta SKÚBÍSJÚBÍDÚBÍDÚÚ</p>
+          </div>
+          <div class="service-item">
+            <span class="service-num">03</span>
+            <p>Við Bjóðum uppá þetta RATATATTATATATTATA</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="about">
+        <div class="about__header">
+          <p class="t-small">about</p>
+          <h2 class="t-section">US</h2>
+        </div>
+        <p class="about__body">
+          Lyftan var biluð og húsvörðurinn kallaði mig svín
+          Sagðist hata alla poppara, ég hélt að hann væri að gera grín
+          Ég sagði að ég væri að heimsækja stúlku 'ún væri unnusta mín
+          Hann sagði mér nákvæmlega sama þó hún sé ekki stúlkan þín
+          Þegar ég bankaði á dyrnar, opnaði vofan þín
+          Hún sagði þú varst bara draumur ég hefði aðeins séð þig í sýn
+          Óóó ég elska þig, ég vil ekki vakna
+          Svartur Afgan, drauma minna ég sakna
+        </p>
+
+        <div class="blocks" role="list">
+          <div class="block" data-index="1" tabindex="0" role="button">
+            <div class="block__photo"></div>
+            <div class="overlay">
+              <span class="overlay__name">Gabríella Yr Georgsdóttir</span>
+              <span class="overlay__role">Multimediadesigner</span>
+            </div>
+          </div>
+          <div class="block" data-index="2" tabindex="0" role="button">
+            <div class="block__photo"></div>
+            <div class="overlay">
+              <span class="overlay__name">Melkorka</span>
+              <span class="overlay__role">Multimediadesigner</span>
+            </div>
+          </div>
+          <div class="block" data-index="3" tabindex="0" role="button">
+            <div class="block__photo"></div>
+            <div class="overlay">
+              <span class="overlay__name">Sophus</span>
+              <span class="overlay__role">Computer Scientist</span>
+            </div>
+          </div>
+          <div class="block" data-index="4" tabindex="0" role="button">
+            <div class="block__photo"></div>
+            <div class="overlay">
+              <span class="overlay__name">Valdís</span>
+              <span class="overlay__role">Computer Scientist</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="info" class="info" aria-live="polite"></div>
+
+      </section>
     </main>
 
     <script src="script.js"></script>
