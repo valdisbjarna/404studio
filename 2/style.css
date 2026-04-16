@@ -1,0 +1,251 @@
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --white: #ffffff;
+  --off-white: #f5f4f0;
+  --black: #0d0d0d;
+  --mid: #888;
+  --font-display: 'Bebas Neue', sans-serif;
+  --font-main: 'Manrope', sans-serif;
+  --font-body: 'Inter', sans-serif;
+}
+
+html { font-size: 16px; scroll-behavior: smooth; }
+
+body {
+  background: var(--off-white);
+  color: var(--black);
+  font-family: var(--font-body);
+  font-weight: 300;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* NAV */
+.nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 40px;
+  z-index: 100;
+  mix-blend-mode: multiply;
+}
+
+.nav__logo {
+  font-family: var(--font-body);
+  font-size: 1.1rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--black);
+}
+.nav__logo strong { font-weight: 700; font-size: 1.4rem; }
+
+.nav__link {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+  text-transform: uppercase;
+  color: var(--black);
+}
+
+/* INTRO — full height typographic hero */
+.intro {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 100px 40px 48px;
+  border-bottom: 1px solid #d8d7d3;
+  position: relative;
+}
+
+.intro__meta {
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--mid);
+  align-self: flex-end;
+}
+
+.intro__title {
+  display: flex;
+  flex-direction: column;
+  line-height: 0.88;
+}
+
+.intro__title-line {
+  font-family: var(--font-main);
+  font-size: clamp(5rem, 16vw, 14rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: var(--black);
+}
+
+.intro__title-line--outline {
+  color: transparent;
+  -webkit-text-stroke: 2px var(--black);
+}
+
+.intro__footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 300;
+  letter-spacing: 0.06em;
+  color: var(--mid);
+}
+
+/* CONTENT */
+.content {
+  background: var(--off-white);
+}
+
+/* Type helpers */
+.t-label {
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--mid);
+  margin-bottom: 6px;
+}
+
+.t-section {
+  font-family: var(--font-display);
+  font-size: 5rem;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  color: var(--black);
+}
+
+/* SERVICES */
+.services {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  padding: 64px 40px;
+  border-bottom: 1px solid #d8d7d3;
+}
+
+.services__label { padding-top: 2px; }
+
+.services__list {
+  display: flex;
+  flex-direction: column;
+  padding-left: 80px;
+  border-left: 1px solid #d8d7d3;
+}
+
+.service-item {
+  padding: 20px 0;
+  border-bottom: 1px solid #d8d7d3;
+  display: flex;
+  align-items: baseline;
+  gap: 24px;
+}
+.service-item:last-child { border-bottom: none; }
+
+.service-num {
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: var(--mid);
+  flex-shrink: 0;
+}
+
+.service-item p { font-size: 1.2rem; font-weight: 300; color: var(--black); line-height: 1.5; }
+
+/* ABOUT */
+.about { padding: 64px 40px 0; }
+
+.about__top {
+  display: flex;
+  align-items: flex-start;
+  gap: 80px;
+  margin-bottom: 48px;
+}
+
+.about__header { flex-shrink: 0; }
+
+.about__body {
+  flex: 1;
+  font-size: 1.15rem;
+  font-weight: 300;
+  color: #444;
+  line-height: 1.8;
+  padding-top: 16px;
+  border-left: 1px solid #d8d7d3;
+  padding-left: 80px;
+}
+
+/* TEAM BLOCKS */
+.blocks { display: flex; gap: 2px; height: 260px; }
+
+.block {
+  position: relative;
+  flex: 1; height: 100%;
+  overflow: hidden;
+  cursor: pointer;
+  transition: flex 0.42s cubic-bezier(0.4, 0, 0.2, 1);
+  outline: none;
+}
+.block:hover, .block:focus { flex: 3; }
+
+.block__photo { width: 100%; height: 100%; }
+.block:nth-child(1) .block__photo { background: #d4d0ca; }
+.block:nth-child(2) .block__photo { background: #c2beb8; }
+.block:nth-child(3) .block__photo { background: #b0aca6; }
+.block:nth-child(4) .block__photo { background: #9e9a94; }
+
+.overlay {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  padding: 14px 12px;
+  background: linear-gradient(to top, rgba(0,0,0,0.5) 0%, transparent 65%);
+  opacity: 0; transform: translateY(6px);
+  transition: opacity 0.28s ease, transform 0.28s ease;
+  pointer-events: none;
+}
+.block:hover .overlay, .block:focus .overlay { opacity: 1; transform: translateY(0); }
+
+.overlay__name { display: block; font-size: 0.75rem; font-weight: 500; color: #fff; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.overlay__role { display: block; font-size: 0.65rem; font-weight: 300; color: rgba(255,255,255,0.75); margin-top: 2px; }
+
+.info { padding: 20px 0 64px; min-height: 28px; font-size: 0.8rem; font-weight: 300; color: #888; }
+
+/* RESPONSIVE */
+@media (max-width: 1024px) {
+  .intro__title-line { font-size: clamp(4rem, 14vw, 10rem); }
+  .services__list { padding-left: 40px; }
+  .about__body { padding-left: 40px; }
+  .t-section { font-size: 3.5rem; }
+}
+
+@media (max-width: 768px) {
+  .nav { padding: 16px 20px; }
+  .intro { padding: 80px 20px 36px; }
+  .intro__meta { font-size: 0.6rem; }
+  .intro__title-line { font-size: clamp(3rem, 18vw, 6rem); }
+  .intro__footer { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .services { grid-template-columns: 1fr; padding: 40px 20px; }
+  .services__label { margin-bottom: 28px; }
+  .services__list { padding-left: 0; border-left: none; }
+  .service-item { flex-direction: column; gap: 6px; }
+  .about { padding: 40px 20px 0; }
+  .about__top { flex-direction: column; gap: 24px; }
+  .about__body { padding-left: 0; border-left: none; padding-top: 0; }
+  .t-section { font-size: 2.8rem; }
+  .blocks { flex-direction: column; height: auto; }
+  .block { flex: none; height: 80px; transition: height 0.42s cubic-bezier(0.4,0,0.2,1); }
+  .block:hover, .block:focus { flex: none; height: 200px; }
+}

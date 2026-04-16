@@ -9,6 +9,7 @@
   --off-white: #f2f1ee;
   --black: #111111;
   --font-display: 'Bebas Neue', sans-serif;
+  --font-beirut: 'Manrope', sans-serif;
   --font-body: 'Inter', sans-serif;
 }
 
@@ -84,8 +85,8 @@ body {
 }
 
 .hero__tagline-caps {
-  font-family: var(--font-body);
-  font-size: 0.68rem;
+  font-family: var(--font-beirut);
+  font-size: 1.4rem;
   font-weight: 500;
   letter-spacing: 0.1em;
   color: var(--white);
@@ -112,7 +113,7 @@ body {
 }
 
 .hero__title h1 {
-  font-family: var(--font-display);
+  font-family: var(--font-beirut);
   font-size: clamp(4rem, 10vw, 7rem);
   font-weight: 400;
   color: var(--white);
@@ -254,16 +255,25 @@ body {
   padding: 52px 28px 0;
 }
 
-.about__header {
-  margin-bottom: 18px;
+.about__top {
+  display: flex;
+  align-items: flex-start;
+  gap: 48px;
+  margin-bottom: 44px;
 }
 
 .about__body {
+  flex: 1;
   font-size: 1.1rem;
   font-weight: 300;
   color: #333;
   line-height: 1.75;
-  margin-bottom: 44px;
+  padding-top: 20px;
+}
+
+.about__header {
+  flex-shrink: 0;
+  text-align: left;
 }
 
 /* TEAM BLOCKS */
@@ -344,4 +354,121 @@ body {
   font-size: 0.8rem;
   font-weight: 300;
   color: #444;
+}
+
+/* ── RESPONSIVE ── */
+
+/* Tablet */
+@media (max-width: 1024px) {
+  .services__list {
+    padding-left: 60px;
+  }
+
+  .hero__tagline-caps {
+    font-size: 1rem;
+  }
+
+  .t-small {
+    font-size: 2rem;
+  }
+
+  .t-section {
+    font-size: 3.5rem;
+  }
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+  /* Nav */
+  .nav {
+    padding: 16px 20px;
+  }
+
+  /* Hero tagline — smaller and tighter */
+  .hero__tagline {
+    top: 60px;
+    right: 16px;
+  }
+
+  .hero__tagline-caps {
+    font-size: 0.75rem;
+  }
+
+  .hero__tagline-sub {
+    font-size: 0.55rem;
+  }
+
+  /* Hero title */
+  .hero__title {
+    left: 16px;
+    bottom: 28px;
+  }
+
+  .hero__title h1 {
+    font-size: clamp(2.8rem, 12vw, 4.5rem);
+  }
+
+  /* Type helpers */
+  .t-small {
+    font-size: 1.5rem;
+  }
+
+  .t-section {
+    font-size: 2.8rem;
+  }
+
+  /* Services — stack vertically */
+  .services {
+    grid-template-columns: 1fr;
+    padding: 40px 20px;
+  }
+
+  .services__label {
+    margin-bottom: 24px;
+  }
+
+  .services__list {
+    padding-left: 0;
+  }
+
+  /* About — stack vertically */
+  .about {
+    padding: 40px 20px 0;
+  }
+
+  .about__top {
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .about__body {
+    padding-top: 0;
+    font-size: 1rem;
+  }
+
+  /* Team blocks — taller rows on mobile */
+  .blocks {
+    flex-direction: column;
+    height: auto;
+  }
+
+  .block {
+    flex: none;
+    height: 80px;
+    transition: height 0.42s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .block:hover,
+  .block:focus {
+    flex: none;
+    height: 200px;
+  }
+
+  .overlay__name {
+    font-size: 0.8rem;
+  }
+
+  .overlay__role {
+    font-size: 0.7rem;
+  }
 }
