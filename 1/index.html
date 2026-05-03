@@ -86,6 +86,21 @@
 
       .nav__links a:hover { color: var(--white); }
 
+      .lang-toggle {
+        background: none;
+        border: none;
+        font-family: var(--font-body);
+        font-size: 0.78rem;
+        font-weight: 500;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: rgba(255,255,255,0.6);
+        cursor: pointer;
+        transition: color 0.2s;
+        padding: 0;
+      }
+      .lang-toggle:hover { color: var(--white); }
+
       /* ── HERO ── */
       .hero {
         min-height: 100vh;
@@ -174,7 +189,7 @@
 
       .services__grid {
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(2, 1fr);
         gap: 16px;
       }
 
@@ -313,6 +328,17 @@
       }
 
       .about__heading span { color: #F15A22; }
+
+      .about__text strong {
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #F15A22;
+        display: block;
+        margin-top: 20px;
+      }
+      .about__text strong:first-child { margin-top: 0; }
 
       .about__text {
         font-size: 1rem;
@@ -465,10 +491,8 @@
       <nav>
         <div class="nav__logo">404<span>.</span>STUDIO</div>
         <ul class="nav__links">
-          <li><a href="#services">Services</a></li>
-          <li><a href="#work">Work</a></li>
-          <li><a href="#about">About</a></li>
-          <li><a href="mailto:info@404studio.io">Contact</a></li>
+          <li><button id="lang-toggle" class="lang-toggle">ISL</button></li>
+          <li><a href="#services" data-i18n="nav-projects">VERKEFNI</a></li>
         </ul>
       </nav>
 
@@ -488,22 +512,27 @@
 
       <!-- SERVICES -->
       <section class="services" id="services">
-        <p class="section-label">What we do</p>
+        <p class="section-label"><span data-i18n="label-our">vor</span> <span data-i18n="section-services">ÞJÓNUSTA</span></p>
         <div class="services__grid">
           <div class="service-card">
             <p class="service-card__num">01</p>
-            <h3 class="service-card__title">UI / UX Design</h3>
-            <p class="service-card__desc">Interfaces that feel intuitive and look exceptional across every device.</p>
+            <h3 class="service-card__title" data-i18n="s01-title">Vefhönnun og smíði</h3>
+            <p class="service-card__desc" data-i18n="s01-desc">Heildstæðar vefsíður, hannaðar og smíðaðar frá grunni. Sérhver smáatriði hugsuð, sérhver samskipti meðvituð.</p>
           </div>
           <div class="service-card">
             <p class="service-card__num">02</p>
-            <h3 class="service-card__title">Web Development</h3>
-            <p class="service-card__desc">Clean, performant code that brings your design to life on the web.</p>
+            <h3 class="service-card__title" data-i18n="s02-title">Endurhönnun</h3>
+            <p class="service-card__desc" data-i18n="s02-desc">Núverandi vara þín, endurhugsað. Við ríðum af því sem virkar ekki og endurbyggjum það í eitthvað sem gerir það.</p>
           </div>
           <div class="service-card">
             <p class="service-card__num">03</p>
-            <h3 class="service-card__title">Branding</h3>
-            <p class="service-card__desc">Visual identities that communicate who you are at a glance.</p>
+            <h3 class="service-card__title" data-i18n="s03-title">Hugbúnaður og appþróun</h3>
+            <p class="service-card__desc" data-i18n="s03-desc">Lengra en vefurinn. Við hönnuðum og smíðum öpp og hugbúnaðarvörur með sömu umhyggju og við berum til alls annars.</p>
+          </div>
+          <div class="service-card">
+            <p class="service-card__num">04</p>
+            <h3 class="service-card__title" data-i18n="s04-title">Hönnun og smíði — Allt annað</h3>
+            <p class="service-card__desc" data-i18n="s04-desc">Vörumerkjakerfi, viðmót, frumgerðir, tilraunir. Ef það felur í sér hönnun eða kóða, viljum við heyra um það.</p>
           </div>
         </div>
       </section>
@@ -531,15 +560,6 @@
         </div>
       </section>
 
-      <!-- ABOUT -->
-      <section class="about" id="about">
-        <h2 class="about__heading">ABOUT<br /><span>US</span></h2>
-        <div class="about__text">
-          <p>404 Studio is a small but powerful team of 2 designers and 2 computer scientists with roots in Iceland and Denmark.</p>
-          <p>We design and build websites, apps, and help companies look great online. We turn your ideas into reality.</p>
-        </div>
-      </section>
-
       <!-- TEAM -->
       <div class="team">
         <div class="team-member" tabindex="0">
@@ -560,6 +580,17 @@
         </div>
       </div>
 
+      <!-- ABOUT -->
+      <section class="about" id="about">
+        <h2 class="about__heading"><span data-i18n="label-about">um</span><br /><span data-i18n="section-about">VIÐ</span></h2>
+        <div class="about__text">
+          <p><strong data-i18n="who-we-are">Hverjir erum við</strong></p>
+          <p data-i18n="about-body">Við erum fjögurra manna stúdíó skipt á milli Reykjavíkur og Kaupmannahafnar — tveir hönnuðar og tveir tölvunarfræðingar sem vinna í meðvitaðri nálægð. Nógu lítið til að hugsa um hvern pixel. Nógu tæknilegt til að smíða það sem við hugsum okkur.</p>
+          <p style="margin-top:20px"><strong data-i18n="philosophy-label">Heimspeki okkar</strong></p>
+          <p data-i18n="philosophy-body">Við trúum því að besta stafræna verk búi við jaðar tveggja fræðigreina. Hönnun án verkfræði er skreyting. Verkfræði án hönnunar er innviðir. Við neytum þess að aðskilja þau.</p>
+        </div>
+      </section>
+
       <!-- FOOTER -->
       <footer>
         <div class="footer__logo">404<span>.</span>STUDIO</div>
@@ -569,6 +600,7 @@
       </main><!-- end .white-content -->
     </div>
 
+    <script src="../script.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script>
 class TouchTexture {

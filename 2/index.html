@@ -6,102 +6,900 @@
     <title>404studio — V2</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="style.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400&family=Inter:wght@300;400;500;600&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <script src="https://unpkg.com/@studio-freight/lenis@1.0.33/dist/lenis.min.js"></script>
+    <style>
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+      html { font-size: 16px; }
+
+      body {
+        background: #080a10;
+        color: #e8e4d9;
+        font-family: 'Inter', sans-serif;
+        font-weight: 300;
+        line-height: 1.6;
+        overflow-x: hidden;
+        /* height set by JS = contentHeight + 100vh */
+      }
+
+      /* ── STARS (always behind, fixed) ── */
+      #star-container {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+        overflow: hidden;
+      }
+
+      .star {
+        position: absolute;
+        background: white;
+        border-radius: 50%;
+        opacity: 0.8;
+        animation: twinkle var(--duration, 3s) infinite ease-in-out;
+        will-change: transform, opacity;
+      }
+
+      @keyframes twinkle {
+        0%, 100% { opacity: 0.2; transform: scale(0.8); }
+        50%       { opacity: 1;   transform: scale(1.2); }
+      }
+
+      /* ── PANEL WRAPPER (fixed, JS-driven translateY) ── */
+      /*
+       * Layout inside wrapper (top → bottom):
+       *   .content  (services, about, team)   ← above the horizon
+       *   .hero-section (WebGL ocean, 100vh)  ← the horizon / starting view
+       *
+       * At scroll = 0:  wrapper.translateY = -contentHeight  →  hero fills viewport
+       * As scroll ↑:    wrapper moves down  →  content enters from above the horizon
+       */
+      #panel-wrapper {
+        position: fixed;
+        top: 0; left: 0; right: 0;
+        z-index: 2;
+        will-change: transform;
+      }
+
+      /* ── NAV ── */
+      .nav {
+        position: fixed;
+        top: 0; left: 0; right: 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 20px 40px;
+        z-index: 100;
+        background: linear-gradient(to bottom, rgba(8,10,16,0.65) 0%, transparent 100%);
+      }
+
+      .nav__logo {
+        font-family: 'Inter', sans-serif;
+        font-size: 1.1rem;
+        font-weight: 500;
+        letter-spacing: 0.04em;
+        color: #e8e4d9;
+      }
+      .nav__logo strong { font-weight: 700; font-size: 1.4rem; }
+
+      .nav__link {
+        font-family: 'Inter', sans-serif;
+        font-size: 0.85rem;
+        font-weight: 500;
+        letter-spacing: 0.14em;
+        cursor: pointer;
+        text-transform: uppercase;
+        color: rgba(232,228,217,0.5);
+        transition: color 0.2s;
+      }
+      .nav__link:hover { color: #e8e4d9; }
+
+      .lang-toggle {
+        background: none;
+        border: none;
+        font-family: 'Inter', sans-serif;
+        font-size: 0.85rem;
+        font-weight: 500;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: rgba(232,228,217,0.5);
+        cursor: pointer;
+        transition: color 0.2s;
+        padding: 0;
+      }
+      .lang-toggle:hover { color: #e8e4d9; }
+
+      .service-title {
+        font-size: 1.25rem;
+        font-weight: 300;
+        color: rgba(232,228,217,0.78);
+        line-height: 1.5;
+        text-shadow: 0 1px 12px rgba(0,0,0,0.8);
+        display: block;
+      }
+      .service-desc {
+        font-size: 0.8rem;
+        font-weight: 300;
+        color: rgba(232,228,217,0.38);
+        line-height: 1.6;
+        margin-top: 4px;
+        text-shadow: 0 1px 8px rgba(0,0,0,0.9);
+        display: block;
+      }
+
+      .philosophy {
+        padding-top: 32px;
+        border-top: 1px solid rgba(232,228,217,0.07);
+        margin-top: 32px;
+      }
+      .philosophy__label {
+        font-family: 'DM Mono', monospace;
+        font-size: 0.62rem;
+        font-weight: 400;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: rgba(232,228,217,0.35);
+        margin-bottom: 8px;
+        display: block;
+      }
+      .philosophy__body {
+        font-size: 1rem;
+        font-weight: 300;
+        color: rgba(232,228,217,0.45);
+        line-height: 1.85;
+        text-shadow: 0 1px 8px rgba(0,0,0,0.9);
+      }
+
+      /* ── CONTENT (transparent — stars visible, lives ABOVE hero in wrapper) ── */
+      .content {
+        background: transparent;
+        width: 100%;
+        padding-bottom: 40px;
+      }
+
+      .t-label {
+        font-family: 'DM Mono', monospace;
+        font-size: 0.92rem;
+        font-weight: 400;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: rgba(232,228,217,0.35);
+        margin-bottom: 8px;
+      }
+
+      .t-section {
+        font-family: 'Bebas Neue', sans-serif;
+        font-size: clamp(3rem, 8vw, 5.5rem);
+        font-weight: 400;
+        line-height: 1;
+        letter-spacing: 0.03em;
+        color: #e8e4d9;
+        text-shadow: 0 2px 24px rgba(0,0,0,0.6);
+      }
+
+      /* SERVICES — no borders so no hard lines cut through the scene */
+      .services {
+        display: grid;
+        grid-template-columns: 160px 1fr;
+        padding: 80px 40px;
+      }
+
+      .services__label { padding-top: 2px; }
+
+      .services__list {
+        display: flex;
+        flex-direction: column;
+        padding-left: 80px;
+      }
+
+      .service-item {
+        padding: 22px 0;
+        display: flex;
+        align-items: baseline;
+        gap: 28px;
+      }
+
+      /* STAR GAP — empty breathing room above the hero, shows off the stars */
+      .star-gap {
+        height: 70vh;
+      }
+
+      .service-num {
+        font-family: 'DM Mono', monospace;
+        font-size: 0.68rem;
+        font-weight: 400;
+        letter-spacing: 0.1em;
+        color: rgba(232,228,217,0.25);
+        flex-shrink: 0;
+        padding-left: 100px;
+      }
+
+      .service-item p {
+        font-size: 1.25rem;
+        font-weight: 300;
+        color: rgba(232,228,217,0.78);
+        line-height: 1.5;
+        text-shadow: 0 1px 12px rgba(0,0,0,0.8);
+      }
+
+      /* ABOUT */
+      .about { padding: 80px 40px 0; }
+
+      .about__top {
+        display: flex;
+        align-items: flex-start;
+        gap: 80px;
+        margin-bottom: 52px;
+      }
+
+      .about__header { flex-shrink: 0; }
+
+      .about__body {
+        flex: 1;
+        font-size: 1rem;
+        font-weight: 300;
+        color: rgba(232,228,217,0.55);
+        line-height: 1.85;
+        padding-top: 16px;
+        border-left: 1px solid rgba(232,228,217,0.07);
+        padding-left: 80px;
+        text-shadow: 0 1px 8px rgba(0,0,0,0.9);
+      }
+
+      .about__body strong {
+        font-size: 0.68rem;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: rgba(232,228,217,0.35);
+        display: block;
+      }
+
+      .about__body p {
+        font-size: 1rem;
+        font-weight: 300;
+        color: rgba(232,228,217,0.55);
+        line-height: 1.85;
+        text-shadow: 0 1px 8px rgba(0,0,0,0.9);
+      }
+
+      /* TEAM BLOCKS */
+      .blocks {
+        display: flex;
+        gap: 2px;
+        height: 260px;
+      }
+
+      .block {
+        position: relative;
+        flex: 1; height: 100%;
+        overflow: hidden;
+        cursor: pointer;
+        transition: flex 0.42s cubic-bezier(0.4, 0, 0.2, 1);
+        outline: none;
+        border: 1px solid rgba(232,228,217,0.08);
+      }
+      .block:hover, .block:focus { flex: 3; }
+
+      .block__photo { width: 100%; height: 100%; }
+      .block:nth-child(1) .block__photo { background: rgba(232,228,217,0.04); }
+      .block:nth-child(2) .block__photo { background: rgba(232,228,217,0.06); }
+      .block:nth-child(3) .block__photo { background: rgba(232,228,217,0.04); }
+      .block:nth-child(4) .block__photo { background: rgba(232,228,217,0.02); }
+      .block:hover .block__photo,
+      .block:focus .block__photo { background: rgba(232,228,217,0.09); }
+
+      .overlay {
+        position: absolute; inset: 0;
+        display: flex; flex-direction: column; justify-content: flex-end;
+        padding: 14px 12px;
+        background: linear-gradient(to top, rgba(0,0,0,0.65) 0%, transparent 65%);
+        opacity: 0; transform: translateY(6px);
+        transition: opacity 0.28s ease, transform 0.28s ease;
+        pointer-events: none;
+      }
+      .block:hover .overlay, .block:focus .overlay { opacity: 1; transform: translateY(0); }
+
+      .overlay__name {
+        display: block; font-size: 0.75rem; font-weight: 500;
+        color: #e8e4d9; line-height: 1.3;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      .overlay__role {
+        display: block; font-size: 0.65rem; font-weight: 300;
+        color: rgba(232,228,217,0.55); margin-top: 2px;
+      }
+
+      /* ── HERO SECTION (100vh, positioned below content in the wrapper) ── */
+      .hero-section {
+        position: relative;
+        width: 100%;
+        height: 100vh;
+        overflow: hidden;
+      }
+
+      /* Gradient that blends the top of the ocean into the star field above it */
+      .hero-section::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        height: 28%;
+        background: linear-gradient(to bottom, #080a10 0%, transparent 100%);
+        z-index: 2;
+        pointer-events: none;
+      }
+
+      #webgl_canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+
+      /* hero text — fixed, always above the panel-wrapper and content */
+      .hero-overlay {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 100px 40px 48px;
+        z-index: 50;
+        pointer-events: none;
+        will-change: opacity;
+      }
+
+      .hero__meta {
+        font-family: 'DM Mono', monospace;
+        font-size: 0.65rem;
+        font-weight: 400;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: rgba(232,228,217,0.38);
+        align-self: flex-end;
+      }
+
+      .hero__title {
+        display: flex;
+        flex-direction: column;
+        line-height: 0.88;
+      }
+
+      .hero__title-line {
+        font-family: 'Manrope', sans-serif;
+        font-size: clamp(5rem, 16vw, 14rem);
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        text-transform: uppercase;
+        color: #e8e4d9;
+        text-shadow: 0 2px 40px rgba(0,0,0,0.55);
+      }
+
+      .hero__title-line--outline {
+        color: transparent;
+        -webkit-text-stroke: 2px rgba(232,228,217,0.42);
+      }
+
+      .hero__footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        font-family: 'DM Mono', monospace;
+        font-size: 0.72rem;
+        font-weight: 300;
+        letter-spacing: 0.06em;
+        color: rgba(232,228,217,0.32);
+      }
+
+      /* scroll hint */
+      .scroll-hint {
+        position: absolute;
+        bottom: 44px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        font-family: 'DM Mono', monospace;
+        font-size: 0.58rem;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: rgba(232,228,217,0.28);
+        animation: scrollBounce 2.2s ease-in-out infinite;
+        z-index: 2;
+      }
+      .scroll-hint::after {
+        content: '';
+        display: block;
+        width: 1px;
+        height: 36px;
+        background: linear-gradient(to bottom, rgba(232,228,217,0.35), transparent);
+      }
+
+      /* ── RESPONSIVE ── */
+      @media (max-width: 1024px) {
+        .hero__title-line { font-size: clamp(4rem, 14vw, 10rem); }
+        .services__list { padding-left: 40px; }
+        .about__body { padding-left: 40px; }
+        .t-section { font-size: 3.5rem; }
+      }
+
+      @media (max-width: 768px) {
+        .nav { padding: 16px 20px; }
+        .hero-overlay { padding: 80px 20px 36px; }
+        .hero__meta { font-size: 0.6rem; }
+        .hero__title-line { font-size: clamp(3rem, 18vw, 6rem); }
+        .hero__footer { flex-direction: column; align-items: flex-start; gap: 4px; }
+        .services { grid-template-columns: 1fr; padding: 48px 20px; }
+        .services__label { margin-bottom: 28px; }
+        .services__list { padding-left: 0; border-left: none; }
+        .service-item { flex-direction: column; gap: 6px; }
+        .about { padding: 48px 20px 0; }
+        .about__top { flex-direction: column; gap: 24px; }
+        .about__body { padding-left: 0; border-left: none; padding-top: 0; }
+        .t-section { font-size: 2.8rem; }
+        .blocks { flex-direction: column; height: auto; }
+        .block { flex: none; height: 80px; transition: height 0.42s cubic-bezier(0.4,0,0.2,1); }
+        .block:hover, .block:focus { flex: none; height: 200px; }
+      }
+    </style>
   </head>
   <body>
 
+    <!-- STARS (always behind, z-0) -->
+    <div id="star-container"></div>
+
+    <!-- NAV (always on top) -->
     <nav class="nav">
       <span class="nav__logo">404.<strong>STUDIO</strong></span>
-      <span class="nav__link">PROJECTS</span>
+      <div style="display:flex;align-items:center;gap:28px;">
+        <button id="lang-toggle" class="lang-toggle">ISL</button>
+        <span class="nav__link" data-i18n="nav-projects">VERKEFNI</span>
+      </div>
     </nav>
 
-    <!-- HERO: full-height typographic intro -->
-    <header class="intro">
-      <div class="intro__meta">CREATIVE DESIGN STUDIO &mdash; ICELAND / DENMARK</div>
-      <h1 class="intro__title">
-        <span class="intro__title-line">DESIGN</span>
-        <span class="intro__title-line intro__title-line--outline">STUDIO</span>
+    <!--
+      PANEL WRAPPER — layout top→bottom = last revealed → first revealed
+      ┌────────────────────────────────────┐  ← very top (last revealed)
+      │  team members                      │
+      │  about text                        │
+      │  services  ← first above horizon   │
+      │────────────────────────────────────│  ← horizon line
+      │  .hero-section (ocean, 100vh)      │  ← visible at scroll=0
+      └────────────────────────────────────┘
+    -->
+    <div id="panel-wrapper">
+
+      <!-- CONTENT — starry sky above the ocean, top→bottom = far→near horizon -->
+      <main class="content">
+
+        <!-- TEAM — very top, last revealed -->
+        <section class="about">
+          <div class="about__top">
+            <div class="about__header">
+              <p class="t-label" data-i18n="label-about">um</p>
+              <h2 class="t-section" data-i18n="section-about">Okkur</h2>
+            </div>
+            <div class="about__body">
+              <strong data-i18n="who-we-are">Hver erum við?</strong>
+              <p data-i18n="about-body" style="margin-top:10px">Við erum fjögurra manna stúdíó skipt á milli Reykjavíkur og Kaupmannahafnar — tveir hönnuðar og tveir tölvunarfræðingar sem vinna í meðvitaðri nálægð. Nógu lítið til að hugsa um hvern pixel. Nógu tæknilegt til að smíða það sem við hugsum okkur.</p>
+              <div class="philosophy">
+                <span class="philosophy__label" data-i18n="philosophy-label">Heimspeki okkar</span>
+                <p class="philosophy__body" data-i18n="philosophy-body">Við trúum því að besta stafræna verk búi við jaðar tveggja fræðigreina. Hönnun án verkfræði er skreyting. Verkfræði án hönnunar er innviðir. Við neytum þess að aðskilja þau.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="blocks" role="list">
+            <div class="block" data-index="1" tabindex="0" role="button">
+              <div class="block__photo"></div>
+              <div class="overlay">
+                <span class="overlay__name">Gabríella Yr Georgsdóttir</span>
+                <span class="overlay__role">Multimediadesigner</span>
+              </div>
+            </div>
+            <div class="block" data-index="2" tabindex="0" role="button">
+              <div class="block__photo"></div>
+              <div class="overlay">
+                <span class="overlay__name">Melkorka</span>
+                <span class="overlay__role">Multimediadesigner</span>
+              </div>
+            </div>
+            <div class="block" data-index="3" tabindex="0" role="button">
+              <div class="block__photo"></div>
+              <div class="overlay">
+                <span class="overlay__name">Sophus</span>
+                <span class="overlay__role">Computer Scientist</span>
+              </div>
+            </div>
+            <div class="block" data-index="4" tabindex="0" role="button">
+              <div class="block__photo"></div>
+              <div class="overlay">
+                <span class="overlay__name">Valdís</span>
+                <span class="overlay__role">Computer Scientist</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SERVICES — bottom of content, first thing revealed above the horizon -->
+        <section class="services">
+          <div class="services__label">
+            <p class="t-label" data-i18n="label-our">vor</p>
+            <h2 class="t-section" data-i18n="section-services">ÞJÓNUSTA</h2>
+          </div>
+          <div class="services__list">
+            <div class="service-item">
+              <span class="service-num">01</span>
+              <div>
+                <span class="service-title" data-i18n="s01-title">Vefhönnun og smíði</span>
+                <span class="service-desc" data-i18n="s01-desc">Heildstæðar vefsíður, hannaðar og smíðaðar frá grunni. Sérhver smáatriði hugsuð, sérhver samskipti meðvituð.</span>
+              </div>
+            </div>
+            <div class="service-item">
+              <span class="service-num">02</span>
+              <div>
+                <span class="service-title" data-i18n="s02-title">Endurhönnun</span>
+                <span class="service-desc" data-i18n="s02-desc">Núverandi vara þín, endurhugsað. Við ríðum af því sem virkar ekki og endurbyggjum það í eitthvað sem gerir það.</span>
+              </div>
+            </div>
+            <div class="service-item">
+              <span class="service-num">03</span>
+              <div>
+                <span class="service-title" data-i18n="s03-title">Hugbúnaður og appþróun</span>
+                <span class="service-desc" data-i18n="s03-desc">Lengra en vefurinn. Við hönnuðum og smíðum öpp og hugbúnaðarvörur með sömu umhyggju og við berum til alls annars.</span>
+              </div>
+            </div>
+            <div class="service-item">
+              <span class="service-num">04</span>
+              <div>
+                <span class="service-title" data-i18n="s04-title">Hönnun og smíði — Allt annað</span>
+                <span class="service-desc" data-i18n="s04-desc">Vörumerkjakerfi, viðmót, frumgerðir, tilraunir. Ef það felur í sér hönnun eða kóða, viljum við heyra um það.</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Empty star field gap — lets the sky breathe before the hero horizon -->
+        <div class="star-gap"></div>
+
+      </main><!-- .content -->
+
+      <!-- HERO — canvas only, no text (text is fixed below) -->
+      <section class="hero-section">
+        <canvas id="webgl_canvas"></canvas>
+      </section>
+
+    </div><!-- #panel-wrapper -->
+
+    <!-- HERO TEXT — fixed, always above everything, faded by JS on scroll -->
+    <div class="hero-overlay" id="hero-text">
+      <div class="hero__meta">CREATIVE DESIGN STUDIO &mdash; ICELAND / DENMARK</div>
+      <h1 class="hero__title">
+        <span class="hero__title-line">DESIGN</span>
+        <span class="hero__title-line hero__title-line--outline">STUDIO</span>
       </h1>
-      <div class="intro__footer">
+      <div class="hero__footer">
         <span>info@404studio.io</span>
         <span>UI/UX &bull; WEB &bull; BRANDING</span>
       </div>
-    </header>
+    </div>
 
-    <!-- CONTENT -->
-    <main class="content">
-
-      <section class="services">
-        <div class="services__label">
-          <p class="t-label">our</p>
-          <h2 class="t-section">SERVICES</h2>
-        </div>
-        <div class="services__list">
-          <div class="service-item">
-            <span class="service-num">01</span>
-            <p>Við Bjóðum uppá þetta LALALALALALALA</p>
-          </div>
-          <div class="service-item">
-            <span class="service-num">02</span>
-            <p>Við Bjóðum uppá þetta SKÚBÍSJÚBÍDÚBÍDÚÚ</p>
-          </div>
-          <div class="service-item">
-            <span class="service-num">03</span>
-            <p>Við Bjóðum uppá þetta RATATATTATATATTATA</p>
-          </div>
-        </div>
-      </section>
-
-      <section class="about">
-        <div class="about__top">
-          <div class="about__header">
-            <p class="t-label">about</p>
-            <h2 class="t-section">US</h2>
-          </div>
-          <p class="about__body">
-            404 Studio<br />
-            Við erum lítið en öflugt teymi sem samanstendur af 2 hönnuðum og 2 tölvunarfræðingum með rætur á Íslandi og í Danmörku.<br />
-            Við hönnum og búum til vefsíður, öpp og hjálpum fyrirtækjum að líta vel út á netinu.<br />
-            Við gerum hugmyndir þínar að veruleika.
-          </p>
-        </div>
-
-        <div class="blocks" role="list">
-          <div class="block" data-index="1" tabindex="0" role="button">
-            <div class="block__photo"></div>
-            <div class="overlay">
-              <span class="overlay__name">Gabríella Yr Georgsdóttir</span>
-              <span class="overlay__role">Multimediadesigner</span>
-            </div>
-          </div>
-          <div class="block" data-index="2" tabindex="0" role="button">
-            <div class="block__photo"></div>
-            <div class="overlay">
-              <span class="overlay__name">Melkorka</span>
-              <span class="overlay__role">Multimediadesigner</span>
-            </div>
-          </div>
-          <div class="block" data-index="3" tabindex="0" role="button">
-            <div class="block__photo"></div>
-            <div class="overlay">
-              <span class="overlay__name">Sophus</span>
-              <span class="overlay__role">Computer Scientist</span>
-            </div>
-          </div>
-          <div class="block" data-index="4" tabindex="0" role="button">
-            <div class="block__photo"></div>
-            <div class="overlay">
-              <span class="overlay__name">Valdís</span>
-              <span class="overlay__role">Computer Scientist</span>
-            </div>
-          </div>
-        </div>
-
-        <div id="info" class="info" aria-live="polite"></div>
-      </section>
-    </main>
 
     <script src="../script.js"></script>
+
+    <!-- ── SCROLL ENGINE + STARS ── -->
+    <script>
+(function () {
+  const wrapper      = document.getElementById('panel-wrapper');
+  const content      = document.querySelector('.content');
+  const heroOverlay  = document.getElementById('hero-text');
+  const scrollHint   = document.getElementById('scroll-hint-el');
+
+  // ── Lenis smooth scroll ──
+  const lenis = new Lenis({
+    duration: 1.4,
+    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+    smooth: true,
+  });
+
+  function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+  requestAnimationFrame(raf);
+
+  // ── Measure content and set body scroll range ──
+  // Body height = contentHeight + viewport → gives us exactly contentHeight px of scroll
+  let contentH = 0;
+
+  function measure() {
+    contentH = content.offsetHeight;
+    document.body.style.height = (contentH + window.innerHeight) + 'px';
+    // Apply initial transform immediately (show hero at scroll=0)
+    setWrapperPos(lenis.scroll || 0);
+  }
+
+  function setWrapperPos(scroll) {
+    // At scroll=0:        translateY(-contentH) → hero fills viewport, content above
+    // At scroll=contentH: translateY(0)         → content fills viewport, hero below
+    wrapper.style.transform = `translateY(${scroll - contentH}px)`;
+  }
+
+  // Run after fonts / layout settle
+  window.addEventListener('load', measure);
+  window.addEventListener('resize', measure);
+  measure();
+
+  // Re-measure whenever content height changes (e.g. language switch)
+  new ResizeObserver(measure).observe(content);
+
+  // ── Stars ──
+  const container = document.getElementById('star-container');
+  const count = 200;
+  const starData = [];
+
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement('div');
+    el.className = 'star';
+
+    const x        = Math.random() * 100;
+    const y        = Math.random() * 100;
+    const isStatic = Math.random() < 0.35;
+    const speed    = isStatic ? 0 : 0.15 + Math.random() * 0.55;
+    const size     = isStatic ? 0.8 + Math.random() * 0.7 : 1 + Math.random() * 2.2;
+
+    el.style.left   = x + '%';
+    el.style.top    = y + '%';
+    el.style.width  = size + 'px';
+    el.style.height = size + 'px';
+    el.style.setProperty('--duration', (2 + Math.random() * 5) + 's');
+    el.style.animationDelay = (Math.random() * 6) + 's';
+
+    container.appendChild(el);
+    starData.push({ el, initialY: y, speed });
+  }
+
+  // ── Main scroll handler ──
+  lenis.on('scroll', ({ scroll, velocity }) => {
+    // 1. Move the panel wrapper (inverted scroll: scene rises as you scroll down)
+    setWrapperPos(scroll);
+
+    // 2. Fade hero text out as you start scrolling (disappears within first ~25% of scroll)
+    const fadeProgress = Math.min(1, scroll / (contentH * 0.25));
+    const heroOpacity  = 1 - fadeProgress;
+    if (heroOverlay)  heroOverlay.style.opacity  = heroOpacity;
+    if (scrollHint)   scrollHint.style.opacity   = heroOpacity;
+
+    // 3. Stars parallax — same approach as the original codepen but with inverted
+    //    direction (+scroll) so stars drift DOWN (entering from the top), matching
+    //    the sensation of rising upward into the starfield.
+    //    scaleY stretch = motion-blur warp, driven by Lenis velocity.
+    const stretch = Math.max(1, Math.min(1 + Math.abs(velocity) * 0.15, 4));
+
+    starData.forEach(star => {
+      if (star.speed === 0) {
+        star.el.style.transform = 'scaleY(1)';
+        return;
+      }
+      // + direction: stars move to larger top% → drift downward → enter from top
+      let pos = (star.initialY + scroll * star.speed * 0.06) % 100;
+      if (pos < 0) pos += 100;
+      star.el.style.top       = pos + '%';
+      star.el.style.transform = `scaleY(${stretch})`;
+    });
+  });
+})();
+    </script>
+
+    <!-- ── WEBGL STORM OCEAN ── -->
+    <script>
+(function () {
+  const canvas = document.getElementById('webgl_canvas');
+  const gl = canvas.getContext('webgl', {
+    alpha: false, antialias: false, depth: false,
+    stencil: false, preserveDrawingBuffer: false,
+    powerPreference: 'high-performance'
+  });
+
+  if (!gl) { canvas.style.background = '#080a10'; return; }
+
+  const vs = `attribute vec2 a; void main(){gl_Position=vec4(a,0.,1.);}`;
+
+  const fs = `
+    precision highp float;
+    uniform vec2  uR;
+    uniform float uT,uS,uSc,uBl;
+    uniform vec3  uBg;
+    #define PI 3.14159265359
+    #define MARCH_STEPS 22
+    #define REFINE_STEPS 5
+    float sat(float x){return clamp(x,0.,1.);}
+    float smoother(float x){x=sat(x);return x*x*x*(x*(x*6.-15.)+10.);}
+    vec3 sCol(vec3 c0,vec3 c1,vec3 c2,vec3 c3,vec3 c4){
+      int si=int(uSc);vec3 a=c0,b=c1;
+      if(si==1){a=c1;b=c2;}else if(si==2){a=c2;b=c3;}else if(si==3){a=c3;b=c4;}
+      return mix(a,b,uBl);
+    }
+    float sF(float c0,float c1,float c2,float c3,float c4){
+      int si=int(uSc);float a=c0,b=c1;
+      if(si==1){a=c1;b=c2;}else if(si==2){a=c2;b=c3;}else if(si==3){a=c3;b=c4;}
+      return mix(a,b,uBl);
+    }
+    mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
+    float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123);}
+    float noise(vec2 p){
+      vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+      float a=hash(i),b=hash(i+vec2(1,0)),c=hash(i+vec2(0,1)),d=hash(i+vec2(1,1));
+      return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);
+    }
+    float waveH(vec2 p,float t,float amp,float storm){
+      float h=0.;
+      vec2 s1=normalize(vec2(1.,.28)),s2=normalize(vec2(-.48,.88)),s3=normalize(vec2(.82,-.16));
+      s2=rot(storm*.18)*s2;s3=rot(-storm*.14)*s3;
+      float d1=dot(p,s1),d2=dot(p,s2),d3=dot(p,s3);
+      h+=amp*.66*sin(d1*.42+t*.38);h+=amp*.22*sin(d1*.94-t*.62);
+      h+=amp*.14*sin(d2*1.18-t*.82);h+=amp*.09*sin(d3*1.82+t*1.04);
+      h+=amp*(.11+storm*.07)*sin(p.x*1.45-t*.76+p.y*.66);
+      h+=amp*(.07+storm*.05)*sin(p.x*2.85+t*1.06-p.y*.52);
+      h+=amp*(.04+storm*.03)*sin(p.x*4.60-t*1.50+p.y*1.02);
+      float micro=noise(p*14.+vec2(t*.18,t*.06))-.5;
+      h+=micro*amp*(.010+storm*.008);
+      return h;
+    }
+    vec3 waveNorm(vec2 p,float t,float amp,float storm){
+      float e=.018;
+      float hL=waveH(p-vec2(e,0),t,amp,storm),hR=waveH(p+vec2(e,0),t,amp,storm);
+      float hD=waveH(p-vec2(0,e),t,amp,storm),hU=waveH(p+vec2(0,e),t,amp,storm);
+      return normalize(vec3(-(hR-hL)/(2.*e),1.,-(hU-hD)/(2.*e)));
+    }
+    float starField(vec2 uv){
+      vec2 gv=floor(uv),lv=fract(uv)-.5;
+      float h=hash(gv),size=mix(.012,.0025,h);
+      float d=length(lv+vec2(hash(gv+3.1)-.5,hash(gv+7.3)-.5)*.25);
+      float star=smoothstep(size,0.,d)*smoothstep(.82,1.,h);
+      return star;
+    }
+    void main(){
+      vec2 uv=(gl_FragCoord.xy-uR*.5)/uR.y;
+      float s=smoother(uS);
+      float camY=mix(1.14,1.03,s)+sin(s*PI*1.4)*.028;
+      float camZ=mix(.08,-.18,s);
+      float pitch=mix(.115,.088,s);
+      vec3 ro=vec3(0.,camY,camZ);
+      vec3 rd=normalize(vec3(uv.x,uv.y-pitch,-1.4));
+      float storm=smoothstep(.80,1.,s),night=smoothstep(.56,.84,s);
+      vec3 skyTop =sCol(vec3(.18,.06,.24),vec3(.05,.24,.68),vec3(.26,.06,.04),vec3(.01,.01,.05),vec3(.04,.05,.09));
+      vec3 skyHori=sCol(vec3(.92,.48,.18),vec3(.42,.62,.90),vec3(.88,.32,.04),vec3(.03,.05,.14),vec3(.15,.17,.23));
+      vec3 sunCol =sCol(vec3(1.,.62,.22),vec3(1.,.96,.80),vec3(1.,.38,.05),vec3(.70,.75,.94),vec3(.26,.28,.34));
+      vec3 seaDeep=sCol(vec3(.08,.05,.12),vec3(.03,.14,.34),vec3(.10,.06,.04),vec3(.00,.01,.03),vec3(.03,.04,.07));
+      vec3 seaShlo=sCol(vec3(.28,.17,.24),vec3(.09,.38,.60),vec3(.24,.13,.06),vec3(.04,.06,.16),vec3(.07,.10,.14));
+      vec3 fogCol =sCol(vec3(.80,.50,.30),vec3(.58,.72,.90),vec3(.70,.28,.05),vec3(.02,.03,.08),vec3(.12,.14,.18));
+      float sunP=clamp(s/.58,0.,1.),sunA=sunP*PI;
+      vec3 sunDir=normalize(vec3(cos(sunA)*-.75,sin(sunA)*.38-.08,-1.));
+      vec3 moonDir=normalize(vec3(-.14,.42,-1.));
+      float waveAmp=sF(.082,.070,.100,.054,.30)+storm*.020;
+      float fogDen=sF(.020,.010,.022,.034,.046);
+      float moonAmt=sF(0.,0.,.05,.92,.06);
+      float sunAbove=step(0.,sunDir.y),sunGlow=smoothstep(-.10,.06,sunDir.y);
+      vec3 col;
+      if(rd.y<0.){
+        float tFlat=ro.y/(-rd.y),stepSize=tFlat/float(MARCH_STEPS),t=stepSize;
+        for(int i=0;i<MARCH_STEPS;i++){
+          vec2 wp=ro.xz+rd.xz*t;
+          if(ro.y+rd.y*t<waveH(wp,uT,waveAmp,storm))break;
+          t+=stepSize;
+        }
+        float ta=t-stepSize,tb=t;
+        for(int i=0;i<REFINE_STEPS;i++){
+          float tm=(ta+tb)*.5;vec2 wpm=ro.xz+rd.xz*tm;
+          if(ro.y+rd.y*tm<waveH(wpm,uT,waveAmp,storm))tb=tm;else ta=tm;
+        }
+        t=(ta+tb)*.5;
+        vec2 wp=ro.xz+rd.xz*t;
+        vec3 n=waveNorm(wp,uT,waveAmp,storm),vDir=-rd;
+        float fres=pow(1.-clamp(dot(n,vDir),0.,1.),4.);
+        vec3 refl=reflect(rd,n);
+        float rh=clamp(refl.y,0.,1.);
+        vec3 reflSky=mix(skyHori,skyTop,pow(rh,.42));
+        reflSky=mix(reflSky,skyHori,.12);
+        float rSun=max(dot(refl,sunDir),0.);
+        reflSky+=sunCol*pow(rSun,120.)*2.*sunGlow+sunCol*pow(rSun,18.)*.07*sunGlow;
+        if(moonAmt>.04){float rMoon=max(dot(refl,moonDir),0.);reflSky+=vec3(.72,.80,.95)*pow(rMoon,120.)*.78*moonAmt;}
+        float depth=exp(-t*.40);
+        vec3 waterC=mix(seaDeep,seaShlo,depth*.5)*mix(vec3(1.),vec3(.85,.92,1.),clamp(t*.25,0.,1.));
+        col=mix(waterC,reflSky,.15+fres*.34);
+        col+=sunCol*pow(max(dot(reflect(-sunDir,n),vDir),0.),200.)*1.10*sunAbove;
+        col+=sunCol*pow(max(dot(reflect(-sunDir,n),vDir),0.),32.)*.12*sunGlow;
+        col+=sunCol*pow(max(dot(reflect(rd,n),sunDir),0.),8.)*.48*smoothstep(0.,.35,-rd.y)*sunGlow;
+        float sparkle=smoothstep(.94,1.,noise(wp*18.+vec2(uT*.55,uT*.22)));
+        col+=sunCol*sparkle*.08*sunGlow*sunAbove;
+        if(moonAmt>.04){col+=vec3(.72,.80,.95)*pow(max(dot(reflect(-moonDir,n),vDir),0.),520.)*.09*moonAmt;}
+        float hC=waveH(wp,uT,waveAmp,storm);
+        float hL2=waveH(wp-vec2(.025,0),uT,waveAmp,storm),hR2=waveH(wp+vec2(.025,0),uT,waveAmp,storm);
+        float hD2=waveH(wp-vec2(0,.025),uT,waveAmp,storm),hU2=waveH(wp+vec2(0,.025),uT,waveAmp,storm);
+        col+=clamp((hR2+hL2+hU2+hD2-4.*hC)*(24.+storm*10.),0.,1.)*vec3(1.)*(.03+storm*.10);
+        col=mix(col,fogCol,1.-exp(-t*fogDen*1.65));
+      } else {
+        float h=clamp(rd.y,0.,1.);col=mix(skyHori,skyTop,pow(h,.38));
+      }
+      float skyMix=smoothstep(-.008,.008,rd.y);
+      vec3 skyCol;{
+        float h=clamp(rd.y,0.,1.);skyCol=mix(skyHori,skyTop,pow(h,.38));
+        float cb=noise(rd.x*5.5+vec2(rd.y*3.,uT*.015)),cb2=noise(rd.x*8.-vec2(rd.y*4.,uT*.010));
+        float clouds=smoothstep(.62,.86,cb*.65+cb2*.35)*smoothstep(-.02,.24,rd.y)*(.08+storm*.18);
+        skyCol=mix(skyCol,mix(skyCol*.97,mix(vec3(1.,.82,.65),vec3(.42,.48,.56),storm),.35),clouds);
+        float sd=max(dot(rd,sunDir),0.);
+        skyCol+=sunCol*(pow(sd,380.)*6.8+pow(sd,22.)*.20+pow(sd,5.)*.09)*sunGlow;
+        skyCol+=sunCol*smoothstep(.99925,.99995,dot(rd,sunDir))*2.6*sunGlow;
+        skyCol+=sunCol*exp(-abs(rd.y)*24.)*.11*sunGlow+sunCol*pow(max(dot(rd,sunDir),0.),3.)*.035*sunGlow;
+        if(moonAmt>.04){float md=max(dot(rd,moonDir),0.);skyCol+=vec3(.88,.92,1.)*(pow(md,820.)*7.4+pow(md,6.)*.045)*moonAmt;}
+        if(night>.02){
+          vec2 su=rd.xy/max(.12,rd.z+1.6)*140.;
+          float stars=(starField(su)+starField(su*.55+11.7)*.65)*smoothstep(.02,.26,rd.y)*(1.-storm*.85);
+          skyCol+=vec3(.80,.88,1.)*stars*night*.82;
+        }
+        skyCol=mix(skyCol,skyCol*vec3(.91,.94,.98),storm*.22);
+        skyCol+=fogCol*exp(-abs(rd.y)*mix(38.,22.,storm))*(.09+storm*.10);
+      }
+      col=mix(col,skyCol,skyMix);
+      col=mix(fogCol,col,smoothstep(-.008,.018,rd.y)*.25+.75);
+      col+=( hash(gl_FragCoord.xy*.5+floor(uT*12.))-.5)*.006;
+      gl_FragColor=vec4(clamp(col,0.,1.),1.);
+    }
+  `;
+
+  const mkShader = (type, src) => {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.error(gl.getShaderInfoLog(s)); return null; }
+    return s;
+  };
+
+  const prog = gl.createProgram();
+  gl.attachShader(prog, mkShader(gl.VERTEX_SHADER, vs));
+  gl.attachShader(prog, mkShader(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
+  gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.disable(gl.DITHER);
+
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,1,1]), gl.STATIC_DRAW);
+  const ap = gl.getAttribLocation(prog, 'a');
+  gl.enableVertexAttribArray(ap);
+  gl.vertexAttribPointer(ap, 2, gl.FLOAT, false, 0, 0);
+
+  const uR  = gl.getUniformLocation(prog, 'uR');
+  const uTi = gl.getUniformLocation(prog, 'uT');
+  const uSU = gl.getUniformLocation(prog, 'uS');
+  const uSc = gl.getUniformLocation(prog, 'uSc');
+  const uBl = gl.getUniformLocation(prog, 'uBl');
+  const uBgU= gl.getUniformLocation(prog, 'uBg');
+
+  gl.uniform1f(uSU, 1.0); gl.uniform1f(uSc, 3.0); gl.uniform1f(uBl, 1.0);
+  gl.uniform3f(uBgU, 0.031, 0.039, 0.063);
+
+  const resize = () => {
+    const w = canvas.clientWidth  || window.innerWidth;
+    const h = canvas.clientHeight || window.innerHeight;
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const pw = Math.round(w * dpr), ph = Math.round(h * dpr);
+    if (canvas.width !== pw || canvas.height !== ph) {
+      canvas.width = pw; canvas.height = ph;
+      gl.viewport(0, 0, pw, ph);
+      gl.uniform2f(uR, pw, ph);
+    }
+  };
+  resize();
+  window.addEventListener('resize', resize, { passive: true });
+
+  const t0 = performance.now();
+  (function frame(now) {
+    requestAnimationFrame(frame);
+    gl.uniform1f(uTi, (now - t0) / 1000);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  })(t0);
+})();
+    </script>
   </body>
 </html>

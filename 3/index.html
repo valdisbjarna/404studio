@@ -1,110 +1,705 @@
 <!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>404studio — V3</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="style.css" />
-  </head>
-  <body>
+<html lang="is">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>404 Studio — V3</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:ital,wght@0,400;0,500;0,700;0,900;1,400&family=Archivo:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --black:   #0A0908;
+      --rock:    #111009;
+      --ash:     #1D1B17;
+      --cream:   #EDE8DF;
+      --cream2:  rgba(237,232,223,0.45);
+      --rule:    rgba(237,232,223,0.08);
+      --lava:    #909090;
+      --lava2:   #B2B2B2;
+      --disp:    'Archivo Narrow', 'Arial Narrow', sans-serif;
+      --body:    'Archivo', system-ui, sans-serif;
+    }
 
-    <nav class="nav">
-      <span class="nav__logo">404.<strong>STUDIO</strong></span>
-      <span class="nav__link">PROJECTS</span>
-    </nav>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
 
-    <!-- HERO: split layout -->
-    <header class="intro">
-      <div class="intro__left">
-        <div class="intro__tag">CREATIVE &bull; VISUAL &bull; INTERFACE</div>
-        <h1 class="intro__title">DESIGN<br /><span class="intro__title--accent">STUDIO</span></h1>
+    body {
+      background: var(--rock);
+      color: var(--cream);
+      font-family: var(--body);
+      font-weight: 400;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* grain overlay */
+    body::after {
+      content: '';
+      position: fixed; inset: 0; z-index: 9001;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      opacity: 0.04;
+      pointer-events: none;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 500;
+      height: 56px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 44px;
+      background: linear-gradient(to bottom, rgba(10,9,8,0.7), transparent);
+    }
+    .nav-logo {
+      display: flex; align-items: center; text-decoration: none;
+    }
+    .nav-logo img {
+      height: 30px; width: auto; display: block;
+      filter: brightness(0) invert(1);
+    }
+    .nav-right {
+      display: flex; align-items: center; gap: 36px;
+    }
+    .nav-links { display: flex; gap: 36px; list-style: none; }
+    .nav-links li { width: 76px; text-align: center; }
+    .nav-link {
+      font-family: var(--body);
+      font-size: 11px; font-weight: 500;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: rgba(237,232,223,0.5); text-decoration: none;
+      transition: color 0.2s;
+    }
+    .nav-link:hover { color: var(--cream); }
+    .lang-toggle {
+      background: none; border: none;
+      font-family: var(--body);
+      font-size: 11px; font-weight: 500;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      color: rgba(237,232,223,0.5);
+      cursor: pointer; transition: color 0.2s; padding: 0;
+      width: 30px; text-align: center;
+    }
+    .lang-toggle:hover { color: var(--cream); }
+    .nav-projects {
+      font-family: var(--body);
+      font-size: 11px; font-weight: 500;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: rgba(237,232,223,0.5); text-decoration: none;
+      transition: color 0.2s;
+    }
+    .nav-projects:hover { color: var(--cream); }
+
+    /* ── HERO ── */
+    #hero {
+      min-height: 100svh;
+      position: relative; overflow: hidden;
+      display: flex; flex-direction: column;
+      justify-content: flex-end;
+      will-change: opacity;
+    }
+    .hero-img {
+      position: absolute;
+      top: -12%; left: 0; right: 0; bottom: -12%;
+      overflow: hidden;
+    }
+    .hero-img video {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transform: scale(1.04) translateY(0px);
+      transition: transform 10s ease-out;
+      filter: brightness(0.52) contrast(1.08) saturate(0.85);
+      will-change: transform;
+    }
+    .loaded .hero-img video { transform: scale(1) translateY(0px); }
+
+    .hero-overlay {
+      position: absolute; inset: 0;
+      background:
+        linear-gradient(to top, rgba(10,9,8,0.95) 0%, rgba(10,9,8,0.3) 50%, transparent 100%),
+        radial-gradient(ellipse at center, transparent 40%, rgba(10,9,8,0.5) 100%);
+      z-index: 1;
+    }
+    .hero-content {
+      position: relative; z-index: 2;
+      padding: 0 44px 64px;
+    }
+
+    /* clip reveal */
+    .cr { overflow: hidden; display: block; }
+    .cr > span {
+      display: block;
+      transform: translateY(108%);
+      transition: transform 1.1s cubic-bezier(0.16,1,0.3,1);
+    }
+    .loaded .cr > span { transform: none; }
+    .cr.d0 > span { transition-delay: 0.3s; }
+    .cr.d1 > span { transition-delay: 0.48s; }
+    .cr.d2 > span { transition-delay: 0.66s; }
+    .cr.d3 > span { transition-delay: 0.84s; }
+
+    .hero-kicker {
+      font-size: 11px; font-weight: 500;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--lava); margin-bottom: 20px;
+      opacity: 0; transition: opacity 0.6s ease 0.2s;
+    }
+    .loaded .hero-kicker { opacity: 1; }
+
+    .hero-title {
+      font-family: var(--disp);
+      font-weight: 900;
+      font-size: clamp(80px, 13vw, 196px);
+      line-height: 0.86; letter-spacing: -0.035em;
+      text-transform: uppercase; color: var(--cream);
+      margin-bottom: 40px;
+    }
+    .hero-title .lava { color: var(--lava); }
+
+    .hero-bottom {
+      display: grid; grid-template-columns: 1fr auto;
+      align-items: end; gap: 60px;
+      padding-top: 32px;
+      border-top: 1px solid rgba(237,232,223,0.12);
+      opacity: 0; transition: opacity 0.8s ease 1.1s;
+    }
+    .loaded .hero-bottom { opacity: 1; }
+
+    .hero-desc {
+      font-size: 16px; font-weight: 300;
+      color: var(--cream2); line-height: 1.75; max-width: 420px;
+    }
+    .hero-meta { display: flex; gap: 36px; align-items: flex-end; }
+    .hero-stat-n {
+      font-family: var(--disp);
+      font-weight: 900; font-size: 44px;
+      letter-spacing: -0.03em; line-height: 1; color: var(--cream);
+    }
+    .hero-stat-n.lv { color: var(--lava); }
+    .hero-stat-l {
+      font-size: 10px; font-weight: 500;
+      letter-spacing: 0.16em; text-transform: uppercase;
+      color: var(--cream2); margin-top: 4px;
+    }
+
+    .hero-scroll {
+      position: absolute; bottom: 44px; right: 44px; z-index: 3;
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      opacity: 0; transition: opacity 0.6s ease 1.5s;
+    }
+    .loaded .hero-scroll { opacity: 1; }
+    .hero-scroll span {
+      font-size: 10px; font-weight: 500;
+      letter-spacing: 0.18em; text-transform: uppercase;
+      color: rgba(237,232,223,0.25); writing-mode: vertical-rl;
+    }
+    .scroll-line {
+      width: 1px; height: 56px;
+      background: linear-gradient(to bottom, var(--lava), transparent);
+      animation: sline 2s ease-in-out infinite;
+    }
+    @keyframes sline {
+      0%   { transform:scaleY(0); transform-origin:top; opacity:1; }
+      50%  { transform:scaleY(1); transform-origin:top; opacity:1; }
+      51%  { transform-origin:bottom; }
+      100% { transform:scaleY(0); transform-origin:bottom; opacity:0; }
+    }
+
+    /* ── MARQUEE ── */
+    .mq-bar {
+      background: var(--black);
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+      overflow: hidden; padding: 13px 0;
+    }
+    .mq-track {
+      display: flex; animation: mq 22s linear infinite;
+      width: max-content;
+    }
+    @keyframes mq { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+    .mq-item {
+      font-family: var(--disp);
+      font-size: 13px; font-weight: 700;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      color: rgba(237,232,223,0.35);
+      padding: 0 28px;
+      display: flex; align-items: center; gap: 28px;
+      white-space: nowrap;
+    }
+    .mq-sep { width: 4px; height: 4px; border-radius: 50%; background: var(--lava); flex-shrink: 0; }
+
+    /* ── SERVICES ── */
+    #services {
+      background: var(--rock);
+      padding: 100px 44px;
+      border-top: 1px solid var(--rule);
+    }
+    .svc-head {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 60px; align-items: end; margin-bottom: 64px;
+    }
+    .sec-eyebrow {
+      font-size: 10px; font-weight: 500;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--lava); margin-bottom: 12px;
+    }
+    .sec-h {
+      font-family: var(--disp);
+      font-weight: 900;
+      font-size: clamp(56px, 8vw, 108px);
+      line-height: 0.88; letter-spacing: -0.03em;
+      text-transform: uppercase; color: var(--cream);
+    }
+    .sec-h .lv { color: var(--lava); }
+    .svc-intro {
+      font-size: 16px; font-weight: 300;
+      color: var(--cream2); line-height: 1.75;
+      max-width: 380px; align-self: end;
+    }
+
+    .svc {
+      display: grid; grid-template-columns: 60px 1fr 44px;
+      align-items: center; gap: 0; padding: 0 12px;
+      border-top: 1px solid var(--rule);
+      min-height: 88px; cursor: default;
+      position: relative; overflow: hidden;
+      transform: translateX(-30px); opacity: 0;
+      transition: transform 0.75s cubic-bezier(0.16,1,0.3,1), opacity 0.5s ease;
+    }
+    .svc.vis { transform: none; opacity: 1; }
+    .svc:last-child { border-bottom: 1px solid var(--rule); }
+
+    .svc::before {
+      content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 0;
+      background: var(--ash);
+      transition: width 0.38s cubic-bezier(0.76,0,0.24,1); z-index: 0;
+    }
+    .svc::after {
+      content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 0;
+      background: var(--lava);
+      transition: width 0.38s cubic-bezier(0.76,0,0.24,1) 0.04s; z-index: 0;
+    }
+    .svc:hover::before { width: 100%; }
+    .svc:hover::after  { width: 4px; }
+    .svc > * { position: relative; z-index: 1; }
+
+    .svc-n {
+      font-family: var(--disp); font-size: 11px; font-weight: 700;
+      letter-spacing: 0.1em; color: var(--lava);
+    }
+    .svc-name {
+      font-family: var(--disp); font-weight: 900;
+      font-size: clamp(20px, 2.8vw, 38px);
+      text-transform: uppercase; letter-spacing: -0.01em;
+      color: var(--cream); padding: 0 40px;
+    }
+    .svc-arr {
+      font-size: 18px; text-align: right; color: var(--rule);
+      transition: transform 0.25s, color 0.2s;
+    }
+    .svc:hover .svc-arr { transform: translateX(4px) rotate(-45deg); color: var(--lava); }
+
+    /* ── MANIFESTO ── */
+    #manifesto {
+      background: var(--ash); padding: 100px 44px;
+      border-top: 1px solid var(--rule);
+    }
+    .manifesto-inner {
+      display: grid; grid-template-columns: 200px 1fr;
+      gap: 80px; align-items: start;
+    }
+    .manifesto-label {
+      font-size: 10px; font-weight: 500;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      color: rgba(237,232,223,0.25);
+      padding-top: 6px; border-top: 1px solid var(--rule);
+    }
+    .manifesto-text {
+      font-family: var(--disp); font-weight: 900;
+      font-size: clamp(36px, 5.5vw, 80px);
+      line-height: 0.96; letter-spacing: -0.03em;
+      text-transform: uppercase; color: var(--cream);
+    }
+    .manifesto-text .lv { color: var(--lava); }
+    .manifesto-text .dim { opacity: 0.3; }
+
+    /* ── ABOUT ── */
+    #about {
+      background: var(--rock); padding: 100px 44px;
+      border-top: 1px solid var(--rule);
+    }
+    .about-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 100px; align-items: start;
+    }
+    .about-h {
+      font-family: var(--disp); font-weight: 900;
+      font-size: clamp(52px, 7vw, 100px);
+      line-height: 0.88; letter-spacing: -0.03em;
+      text-transform: uppercase; color: var(--cream);
+      margin-bottom: 36px;
+    }
+    .about-h .lv { color: var(--lava); }
+    .about-body {
+      font-size: 16px; font-weight: 300;
+      color: var(--cream2); line-height: 1.8; margin-bottom: 20px;
+    }
+    .about-phil-label {
+      font-size: 10px; font-weight: 500;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      color: rgba(237,232,223,0.25);
+      margin-bottom: 24px; padding-bottom: 16px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .about-phil {
+      font-family: var(--disp); font-weight: 700;
+      font-size: clamp(22px, 2.8vw, 36px);
+      line-height: 1.25; letter-spacing: -0.02em;
+      text-transform: uppercase; color: var(--cream);
+    }
+    .about-phil .lv { color: var(--lava); }
+    .about-rule { width: 36px; height: 2px; background: var(--lava); margin: 28px 0; }
+
+    /* ── TEAM ── */
+    #team {
+      background: var(--black); padding: 100px 44px;
+      border-top: 1px solid var(--rule);
+    }
+    .team-top {
+      display: flex; justify-content: space-between;
+      align-items: flex-end; margin-bottom: 64px;
+    }
+    .team-sub {
+      font-size: 11px; font-weight: 500;
+      letter-spacing: 0.14em; text-transform: uppercase;
+      color: rgba(237,232,223,0.2);
+    }
+    .team-grid {
+      display: grid; grid-template-columns: repeat(4,1fr);
+      gap: 2px;
+    }
+    .team-card {
+      position: relative; overflow: hidden;
+      aspect-ratio: 3/4; cursor: default;
+      transform: translateY(20px); opacity: 0;
+      transition: transform 0.75s cubic-bezier(0.16,1,0.3,1), opacity 0.5s ease;
+    }
+    .team-card.vis { transform: none; opacity: 1; }
+    .tc-photo {
+      width: 100%; height: 100%;
+      object-fit: cover; object-position: center 8%;
+      display: block;
+      transform: scale(1.);
+      filter: grayscale(100%);
+      transition: transform 0.55s cubic-bezier(0.16,1,0.3,1);
+    }
+    .team-card:hover .tc-photo { transform: scale(1); }
+    .tc-overlay {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 28px 24px;
+      background: linear-gradient(to top, rgba(10,9,8,0.92) 0%, rgba(10,9,8,0.45) 45%, transparent 100%);
+      opacity: 0; transform: translateY(6px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .team-card:hover .tc-overlay { opacity: 1; transform: none; }
+    .tc-idx {
+      font-size: 10px; font-weight: 500;
+      letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--lava); margin-bottom: 10px;
+    }
+    .tc-name {
+      font-family: var(--disp); font-weight: 900; font-size: 20px;
+      text-transform: uppercase; letter-spacing: -0.01em;
+      line-height: 1.15; color: var(--cream); margin-bottom: 6px;
+    }
+    .tc-role {
+      font-size: 11px; font-weight: 400; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--lava2);
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--black); border-top: 1px solid var(--rule);
+      padding: 28px 44px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .f-logo {
+      font-family: var(--disp); font-weight: 900; font-size: 13px;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      color: rgba(237,232,223,0.25);
+    }
+    .f-logo .slash { color: var(--lava); }
+    .f-locs { display: flex; gap: 24px; }
+    .f-loc {
+      font-size: 10px; font-weight: 500;
+      letter-spacing: 0.14em; text-transform: uppercase;
+      color: rgba(237,232,223,0.18);
+      display: flex; align-items: center; gap: 7px;
+    }
+    .fdot {
+      width: 4px; height: 4px; border-radius: 50%;
+      background: var(--lava); animation: blink 2.5s ease-in-out infinite;
+    }
+    .fdot.b { animation-delay: 1.25s; }
+    @keyframes blink { 0%,100%{opacity:1}50%{opacity:0.15} }
+    .f-copy { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(237,232,223,0.1); }
+
+    /* ── SCROLL REVEAL ── */
+    .sr { opacity: 0; transform: translateY(22px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .sr.vis { opacity: 1; transform: none; }
+    .sr.d1 { transition-delay: 0.1s; }
+    .sr.d2 { transition-delay: 0.2s; }
+    .sr.d3 { transition-delay: 0.3s; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 1024px) {
+      .svc-head { grid-template-columns: 1fr; gap: 32px; }
+      .about-grid { grid-template-columns: 1fr; gap: 60px; }
+      .team-grid { grid-template-columns: repeat(2,1fr); }
+      .manifesto-inner { grid-template-columns: 120px 1fr; gap: 40px; }
+    }
+    @media (max-width: 768px) {
+      nav { padding: 0 20px; }
+      .nav-links { display: none; }
+      .hero-content { padding: 0 20px 48px; }
+      .hero-bottom { grid-template-columns: 1fr; gap: 32px; }
+      #services, #manifesto, #about, #team { padding: 64px 20px; }
+      .img-divider { height: 300px; }
+      .img-divider-text { left: 20px; bottom: 20px; }
+      .team-grid { grid-template-columns: repeat(2,1fr); }
+      footer { padding: 20px; flex-direction: column; gap: 16px; text-align: center; }
+      .f-locs { justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a class="nav-logo" href="#">
+      <img src="handoff/uploads/404_logo_transparent.png" alt="404 Studio"/>
+    </a>
+    <div class="nav-right">
+      <button id="lang-toggle" class="lang-toggle">ISL</button>
+      <ul class="nav-links">
+        <li><a class="nav-link" href="#services" data-i18n="nav-services">Þjónusta</a></li>
+        <li><a class="nav-link" href="#about" data-i18n="nav-about-link">Um okkur</a></li>
+        <li><a class="nav-link" href="#team" data-i18n="nav-team-link">Liðsmenn</a></li>
+      </ul>
+      <a class="nav-projects" href="projects.html" data-i18n="nav-projects-link">Verkefni</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-img">
+      <video autoplay muted loop playsinline id="hero-video"
+             src="handoff/uploads/13422967_1920_1080_25fps.mp4"></video>
+    </div>
+    <div class="hero-overlay"></div>
+    <div class="hero-scroll">
+    </div>
+    <div class="hero-content">
+      <p class="hero-kicker" data-i18n="hero-kicker">404 Studio — Reykjavík & Kaupmannahöfn</p>
+      <h1 class="hero-title">
+        <span class="cr d1"><span data-i18n-html="hero-line-2">404<span class="lava">.</span></span></span>
+        <span class="cr d2"><span data-i18n-html="hero-line-3">Studíó</span></span>
+      </h1>
+      <div class="hero-bottom">
+        <p class="hero-desc" data-i18n="hero-desc">Fjögurra manna stúdíó skipt á milli Reykjavíkur og Kaupmannahafnar. Við smíðum stafrænar vörur þar sem hönnun og verkfræði eru óaðskiljanleg.</p>
+        <div class="hero-meta">
+          <div class="hero-stat">
+            <div class="hero-stat-n lv">04</div>
+            <div class="hero-stat-l" data-i18n="stat-members">Liðsmenn</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-n">02</div>
+            <div class="hero-stat-l" data-i18n="stat-cities">Borgir</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-n">∞</div>
+            <div class="hero-stat-l" data-i18n="stat-ideas">Hugmyndir</div>
+          </div>
+        </div>
       </div>
-      <div class="intro__right">
-        <img src="../Images/screenshot.png" alt="404 Studio work" class="intro__img" />
-        <p class="intro__desc">
-          We are here to help you<br />
-          bring your ideas to life.<br />
-          info@404studio.io
-        </p>
+    </div>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="mq-bar">
+    <div class="mq-track">
+      <span class="mq-item"><span data-i18n="mq-01">Vefhönnun</span> <span class="mq-sep"></span></span>
+      <span class="mq-item"><span data-i18n="mq-02">Endurhönnun</span> <span class="mq-sep"></span></span>
+      <span class="mq-item"><span data-i18n="mq-03">Appþróun</span> <span class="mq-sep"></span></span>
+      <span class="mq-item"><span data-i18n="mq-04">Hugbúnaður</span> <span class="mq-sep"></span></span>
+      <span class="mq-item"><span data-i18n="mq-05">Vörumerkjakerfi</span> <span class="mq-sep"></span></span>
+      <span class="mq-item"><span data-i18n="mq-06">Frumgerðir</span> <span class="mq-sep"></span></span>
+      <span class="mq-item"><span data-i18n="mq-07">Smíði frá grunni</span> <span class="mq-sep"></span></span>
+      <span class="mq-item"><span data-i18n="mq-08">Tilraunir</span> <span class="mq-sep"></span></span>
+      <span class="mq-item"><span data-i18n="mq-01">Vefhönnun</span> <span class="mq-sep"></span></span>
+      <span class="mq-item"><span data-i18n="mq-02">Endurhönnun</span> <span class="mq-sep"></span></span>
+      <span class="mq-item"><span data-i18n="mq-03">Appþróun</span> <span class="mq-sep"></span></span>
+      <span class="mq-item"><span data-i18n="mq-04">Hugbúnaður</span> <span class="mq-sep"></span></span>
+      <span class="mq-item"><span data-i18n="mq-05">Vörumerkjakerfi</span> <span class="mq-sep"></span></span>
+      <span class="mq-item"><span data-i18n="mq-06">Frumgerðir</span> <span class="mq-sep"></span></span>
+      <span class="mq-item"><span data-i18n="mq-07">Smíði frá grunni</span> <span class="mq-sep"></span></span>
+      <span class="mq-item"><span data-i18n="mq-08">Tilraunir</span> <span class="mq-sep"></span></span>
+    </div>
+  </div>
+
+  <!-- SERVICES -->
+  <section id="services">
+    <div class="svc-head">
+      <div>
+        <p class="sec-eyebrow sr" data-i18n="svc-eyebrow">Þjónusta okkar</p>
+        <h2 class="sec-h sr d1" data-i18n-html="svc-heading">Þjón<span class="lv">usta</span></h2>
       </div>
-    </header>
+      <p class="svc-intro sr d2" data-i18n="svc-intro">Frá hugmynd til útfærslu — við tökum verkefni í gegnum alla ferlið, frá fyrstu drögum til lokaútgáfu.</p>
+    </div>
+    <div class="svc-list">
+      <div class="svc" style="transition-delay:.0s">
+        <span class="svc-n">01</span>
+        <span class="svc-name" data-i18n="s01-title">Vefhönnun og smíði</span>
+        <span class="svc-arr">→</span>
+      </div>
+      <div class="svc" style="transition-delay:.1s">
+        <span class="svc-n">02</span>
+        <span class="svc-name" data-i18n="s02-title">Endurhönnun</span>
+        <span class="svc-arr">→</span>
+      </div>
+      <div class="svc" style="transition-delay:.2s">
+        <span class="svc-n">03</span>
+        <span class="svc-name" data-i18n="s03-title">Hugbúnaður og appþróun</span>
+        <span class="svc-arr">→</span>
+      </div>
+      <div class="svc" style="transition-delay:.3s">
+        <span class="svc-n">04</span>
+        <span class="svc-name" data-i18n="s04-title">Hönnun og smíði — Allt annað</span>
+        <span class="svc-arr">→</span>
+      </div>
+    </div>
+  </section>
 
-    <!-- CONTENT -->
-    <main class="content">
+  <!-- MANIFESTO -->
+  <section id="manifesto">
+    <div class="manifesto-inner">
+      <p class="manifesto-label sr" data-i18n="philosophy-label">Heimspeki okkar</p>
+      <p class="manifesto-text sr d1" data-i18n-html="manifesto-text"><span class="dim">Við trúum því<br/>að</span> besta<br/>stafræna verk<br/>búi við <span class="lv">jaðar<br/>tveggja<br/>fræðigreina.</span><br/><span class="dim">Við neytum<br/>þess að<br/>aðskilja þau.</span></p>
+    </div>
+  </section>
 
-      <section class="services">
-        <div class="services__label">
-          <p class="t-label">our</p>
-          <h2 class="t-section">SERVICES</h2>
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="about-grid">
+      <div>
+        <h2 class="about-h sr" data-i18n-html="about-heading">Um<br/><span class="lv">okkur</span></h2>
+        <p class="about-body sr d1" data-i18n="about-body">Við erum fjögurra manna stúdíó skipt á milli Reykjavíkur og Kaupmannahafnar — tveir hönnuðar og tveir tölvunarfræðingar sem vinna í meðvitaðri nálægð. Nógu lítið til að hugsa um hvern pixel. Nógu tæknilegt til að smíða það sem við hugsum okkur.</p>
+      </div>
+      <div class="about-right sr d2">
+        <p class="about-phil-label" data-i18n="about-phil-label">Fræðileg nálgun</p>
+        <p class="about-phil" data-i18n-html="about-phil-1">Hönnun án verkfræði<br/>er <span class="lv">skreyting.</span></p>
+        <div class="about-rule"></div>
+        <p class="about-phil" data-i18n-html="about-phil-2">Verkfræði án hönnunar<br/>er <span class="lv">innviðir.</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TEAM -->
+  <section id="team">
+    <div class="team-top">
+      <h2 class="sec-h sr" data-i18n-html="team-heading">Lið<span class="lv">smenn</span></h2>
+      <span class="team-sub" data-i18n="team-sub">04 meðlimir</span>
+    </div>
+    <div class="team-grid">
+      <div class="team-card">
+        <img class="tc-photo" src="handoff/headshot/Gabriela.jpeg?v=2" alt="Gabríella Yr Georgsdóttir" style="
+          object-position: center 50%;
+          transform: scale(1.1);
+        "/>
+        <div class="tc-overlay">
+          <p class="tc-name">Gabríela</p>
+          <p class="tc-role" data-i18n="role-designer">Margmiðlunar­hönnuður</p>
         </div>
-        <div class="services__list">
-          <div class="service-item">
-            <span class="service-num">01</span>
-            <p>Við Bjóðum uppá þetta LALALALALALALA</p>
-          </div>
-          <div class="service-item">
-            <span class="service-num">02</span>
-            <p>Við Bjóðum uppá þetta SKÚBÍSJÚBÍDÚBÍDÚÚ</p>
-          </div>
-          <div class="service-item">
-            <span class="service-num">03</span>
-            <p>Við Bjóðum uppá þetta RATATATTATATATTATA</p>
-          </div>
+      </div>
+      <div class="team-card">
+        <img class="tc-photo" src="handoff/headshot/Melkorka.jpeg" alt="Melkorka"/>
+        <div class="tc-overlay">
+          <p class="tc-name">Melkorka</p>
+          <p class="tc-role" data-i18n="role-designer">Margmiðlunar­hönnuður</p>
         </div>
-      </section>
-
-      <section class="about">
-        <div class="about__top">
-          <div class="about__header">
-            <p class="t-label">about</p>
-            <h2 class="t-section">US</h2>
-          </div>
-          <p class="about__body">
-            404 Studio<br />
-            Við erum lítið en öflugt teymi sem samanstendur af 2 hönnuðum og 2 tölvunarfræðingum með rætur á Íslandi og í Danmörku.<br />
-            Við hönnum og búum til vefsíður, öpp og hjálpum fyrirtækjum að líta vel út á netinu.<br />
-            Við gerum hugmyndir þínar að veruleika.
-          </p>
+      </div>
+      <div class="team-card">
+        <img class="tc-photo" src="handoff/headshot/Sophus.jpeg" alt="Sophus"/>
+        <div class="tc-overlay">
+          <p class="tc-name">Sophus</p>
+          <p class="tc-role" data-i18n="role-cs">Tölvunarfræðingur</p>
         </div>
-
-        <div class="blocks" role="list">
-          <div class="block" data-index="1" tabindex="0" role="button">
-            <div class="block__photo"></div>
-            <div class="overlay">
-              <span class="overlay__name">Gabríella Yr Georgsdóttir</span>
-              <span class="overlay__role">Multimediadesigner</span>
-            </div>
-          </div>
-          <div class="block" data-index="2" tabindex="0" role="button">
-            <div class="block__photo"></div>
-            <div class="overlay">
-              <span class="overlay__name">Melkorka</span>
-              <span class="overlay__role">Multimediadesigner</span>
-            </div>
-          </div>
-          <div class="block" data-index="3" tabindex="0" role="button">
-            <div class="block__photo"></div>
-            <div class="overlay">
-              <span class="overlay__name">Sophus</span>
-              <span class="overlay__role">Computer Scientist</span>
-            </div>
-          </div>
-          <div class="block" data-index="4" tabindex="0" role="button">
-            <div class="block__photo"></div>
-            <div class="overlay">
-              <span class="overlay__name">Valdís</span>
-              <span class="overlay__role">Computer Scientist</span>
-            </div>
-          </div>
+      </div>
+      <div class="team-card">
+        <img class="tc-photo" src="handoff/headshot/Valdis.jpeg" alt="Valdís"/>
+        <div class="tc-overlay">
+          <p class="tc-name">Valdís</p>
+          <p class="tc-role" data-i18n="role-cs">Tölvunarfræðingur</p>
         </div>
+      </div>
+    </div>
+  </section>
 
-        <div id="info" class="info" aria-live="polite"></div>
-      </section>
-    </main>
+  <!-- FOOTER -->
+  <footer>
+    <span class="f-logo">404<span class="slash">/</span>STUDIO</span>
+    <div class="f-locs">
+      <span class="f-loc"><span class="fdot"></span>Reykjavík</span>
+      <span class="f-loc"><span class="fdot b"></span><span data-i18n="footer-city-dk">Kaupmannahöfn</span></span>
+    </div>
+    <span class="f-copy">© 2026 404 Studio</span>
+  </footer>
 
-    <script src="../script.js"></script>
-  </body>
+  <script src="../script.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => document.body.classList.add('loaded'), 80);
+    });
+    const vid = document.getElementById('hero-video');
+    if (vid) {
+      vid.playbackRate = 0.75;
+      vid.addEventListener('canplay', () => { vid.playbackRate = 0.75; });
+      vid.play().catch(() => {});
+    }
+
+    // Hero scroll transition
+    (function () {
+      const hero    = document.getElementById('hero');
+      const vid     = document.getElementById('hero-video');
+      const overlay = hero.querySelector('.hero-overlay');
+      const content = hero.querySelector('.hero-content');
+
+      function tick() {
+        const h = hero.offsetHeight;
+        const y = window.scrollY;
+        const p = Math.min(y / (h * 0.68), 1);
+
+        if (content) {
+          content.style.opacity   = Math.max(0, 1 - p * 1.5);
+          content.style.transform = 'translateY(' + (p * 48) + 'px)';
+        }
+        if (hint) hint.style.opacity = Math.max(0, 1 - p * 4);
+        if (vid)  vid.style.transform = 'scale(1) translateY(' + (-(y * 0.18)) + 'px)';
+        if (overlay) {
+          const d = p * 0.5;
+          overlay.style.background =
+            'linear-gradient(to top, rgba(10,9,8,' + (0.95 + d) + ') 0%, rgba(10,9,8,' + (0.28 + d) + ') 55%, rgba(10,9,8,' + d + ') 100%),' +
+            'radial-gradient(ellipse at center, transparent 40%, rgba(10,9,8,0.5) 100%)';
+        }
+      }
+      window.addEventListener('scroll', tick, { passive: true });
+    })();
+
+    // Scroll reveal
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('vis'); });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.sr, .svc, .team-card').forEach(el => obs.observe(el));
+  </script>
+</body>
 </html>

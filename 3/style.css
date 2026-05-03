@@ -53,6 +53,21 @@ body {
   color: var(--white);
 }
 
+.lang-toggle {
+  background: none;
+  border: none;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(240,237,232,0.55);
+  cursor: pointer;
+  transition: color 0.2s;
+  padding: 0;
+}
+.lang-toggle:hover { color: var(--white); }
+
 /* INTRO — split layout */
 .intro {
   height: 100vh;
@@ -178,6 +193,8 @@ body {
 }
 
 .service-item p { font-size: 1.1rem; font-weight: 300; color: #bbb; line-height: 1.5; }
+.service-title { font-size: 1.1rem; font-weight: 300; color: #bbb; line-height: 1.5; }
+.service-desc { font-size: 0.82rem; font-weight: 300; color: #666; line-height: 1.6; margin-top: 4px; }
 
 /* ABOUT */
 .about { padding: 64px 40px 0; }
@@ -193,11 +210,26 @@ body {
 
 .about__body {
   flex: 1;
-  font-size: 1.1rem;
+  font-size: 1rem;
   font-weight: 300;
   color: #aaa;
   line-height: 1.8;
   padding-top: 16px;
+}
+
+.about__body strong {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.about__body p {
+  font-size: 1rem;
+  font-weight: 300;
+  color: #aaa;
+  line-height: 1.8;
 }
 
 /* TEAM BLOCKS */
